@@ -1,7 +1,7 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const cn=document.documentElement.lang.startsWith('zh'), t=(en,zh)=>cn?zh:en, isLocal=location.protocol==='file:';
-const txt=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'');
+const lang=document.documentElement.lang.split('-')[0], t=(en,zh,fr)=>lang==='zh'?zh:lang==='fr'?fr:en, isLocal=location.protocol==='file:';
+const txt=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/œ/g,'oe').replace(/[-‑–—]/g,' ');
 const match=(text,q)=>txt(q).trim().split(/\s+/).every(word=>txt(text).includes(word));
 const view=$('body').dataset.page, params=new URLSearchParams(location.search);
 const menu=$('.mobilebtn'),nav=$('nav');
@@ -16,6 +16,23 @@ menu.onclick=()=>{collapse();menu.setAttribute('aria-expanded',String(nav.classL
 document.addEventListener('click',e=>{if(!e.target.closest('header'))closeNav();else if(!e.target.closest('.navgroup'))collapse()});
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))closeNav();else collapse(e.target.closest('.navgroup'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const g=e.target.closest('.navgroup');if(g) $('button',g).focus();closeNav()}});
+const switcher=$('.languages'),languageButton=$('.language'),languageList=$('#language-list');
+function displayLanguages(open){
+ languageList.hidden=!open; languageButton.setAttribute('aria-expanded',String(open));
+ if(open)closeNav();
+}
+languageButton.onclick=()=>displayLanguages(languageList.hidden);
+switcher.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){displayLanguages(false);languageButton.focus();return;}
+ if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+ event.preventDefault();displayLanguages(true);
+ const links=$$('a',languageList),i=links.indexOf(document.activeElement);
+ const next=event.key==='Home'?0:event.key==='End'?links.length-1:event.key==='ArrowDown'?i+1:(i<0?links.length:i)-1;
+ links[(next+links.length)%links.length].focus();
+});
+for(const evt of ['click','focusin'])document.addEventListener(evt,e=>{if(!switcher.contains(e.target))displayLanguages(false)});
+
+
 let timer;
 function toast(text){clearTimeout(timer);$('#toast').textContent=text;$('#toast').classList.add('active');timer=setTimeout(()=>$('#toast').classList.remove('active'),2300)}
 function recall(){try{return localStorage.getItem('da:saved')||''}catch{return ''}}
@@ -23,8 +40,8 @@ const saved=new Set((isLocal&&params.has('keep')?params.get('keep'):recall()).sp
 function paintSaved(){
  for(const b of $$('[data-save]')){
    const on=saved.has(b.dataset.save), a=catalogue.find(i=>i.slug===b.dataset.save);
-   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?t('Remove saved auction','移除收藏'):t('Save auction','收藏场次'))+' · '+a.labels[+cn][0]);
-   b.title=on?t('Remove from saved','取消收藏'):t('Save auction','收藏场次');
+   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?t('Remove saved auction','移除收藏','Retirer des favoris'):t('Save auction','收藏场次','Ajouter aux favoris'))+' · '+a.labels[lang][0]);
+   b.title=on?t('Remove from saved','取消收藏','Retirer des favoris'):t('Save auction','收藏场次','Ajouter aux favoris');
  }
  try{localStorage.setItem('da:saved',[...saved].join(','))}catch{}
 }
@@ -33,8 +50,17 @@ function carry(a){
  const path=a.getAttribute('href');if(!path||!path.includes('.html')||/^(https?:|mailto:|tel:)/i.test(path))return;
  const u=new URL(a.href);
  if(isLocal&&(saved.size||params.has('keep')||u.searchParams.has('keep')))u.searchParams.set('keep',[...saved].join(','));
- if(a.classList.contains('language')){
-   if(location.hash)u.hash=location.hash;
+ if(a.hasAttribute('hreflang')){
+   if(view==='how-to-bid'){
+     const video=$('video');
+     if(video && video.currentTime>=1 && !video.ended)u.hash='t='+Math.floor(video.currentTime);
+     else u.hash=location.hash.startsWith('#t=')?'':location.hash;
+   }else if(location.hash)u.hash=location.hash;
+   if($('#query')){
+     const filters={q:$('#query').value, saved:$('.savedonly')?.getAttribute('aria-pressed')==='true'?'1':'', p:page>1?page:''};
+     for(const sel of $$('.filters select'))filters[sel.id]=sel.selectedOptions[0]?.dataset.value;
+     for(const [key,value] of Object.entries(filters))value?u.searchParams.set(key,value):u.searchParams.delete(key);
+   }
    if(view==='index'){
      const current=$('.screen .billboard').dataset.sale;
      if(current===catalogue[0].slug)u.searchParams.delete('feature');
@@ -47,7 +73,7 @@ document.addEventListener('click',e=>{let a=e.target.closest('a');if(a)carry(a)}
 window.addEventListener('pageshow',ev=>{if(ev.persisted){let val=recall();if(!isLocal||val){saved.clear();val.split(',').filter(Boolean).forEach(slug=>saved.add(slug));paintSaved();if($('#query'))update()}}});
 for(const b of $$('[data-save]'))b.onclick=()=>{
  const k=b.dataset.save;
- if(saved.has(k)){saved.delete(k);toast(t('Removed from saved','已取消收藏'))}else{saved.add(k);toast(t('Auction saved on this device','已在本机收藏场次'))}
+ if(saved.has(k)){saved.delete(k);toast(t('Removed from saved','已取消收藏','Vente retirée des favoris'))}else{saved.add(k);toast(t('Auction saved on this device','已在本机收藏场次','Vente ajoutée aux favoris sur cet appareil'))}
  paintSaved();if($('#query'))update()
 };
 const rail=$('.rail');
@@ -89,14 +115,14 @@ function lookup(){
    let records=catalogue.filter(a=>a.old===old&&match(a.txt,q));
    if(!q)records=records.slice(0,3);
    if(!records.length)continue;
-   hits.append(node('h3',old?t('Past auctions','往期拍卖'):t('Upcoming auctions','近期拍卖')));
+   hits.append(node('h3',old?t('Past auctions','往期拍卖','Ventes passées'):t('Upcoming auctions','近期拍卖','Ventes à venir')));
    for(const row of records){
-     const [label,city,date]=row.labels[+cn];
-     const a=document.createElement('a'),image=new Image();image.src=(cn?'../':'')+'assets/'+row.cover;image.alt='';
+     const [label,city,date]=row.labels[lang];
+     const a=document.createElement('a'),image=new Image();image.src=(lang==='en'?'':'../')+'assets/'+row.cover;image.alt='';
      a.href=row.href;const copy=node('span',label);copy.append(node('small',city+' · '+date));a.append(image,copy);hits.append(a)
    }
  }
- if(!hits.children.length)hits.append(node('p',t('No matching auctions. Try another city or item.','没有匹配的拍卖，请换一个城市或物品名称。')))
+ if(!hits.children.length)hits.append(node('p',t('No matching auctions. Try another city or item.','没有匹配的拍卖，请换一个城市或物品名称。','Aucun résultat. Essayez une autre ville ou un autre article.')))
 }
 $('[data-search]').onclick=()=>{closeNav();query.value='';lookup();modal.showModal();query.focus()};
 query.oninput=lookup;query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('a',hits)?.click()};
@@ -113,11 +139,11 @@ function update(){
  const n=selected.length,size=8,pages=Math.ceil(n/size);
  page=Math.max(1,Math.min(page,pages));const visible=selected.slice((page-1)*size,page*size);
  for(const el of rows)el.hidden=!visible.includes(el);
- $('#count').textContent=t(n+(n===1?' auction':' auctions'),'共 '+n+' 场拍卖');$('.empty').hidden=n!==0;
+ $('#count').textContent=t(n+(n===1?' auction':' auctions'),'共 '+n+' 场拍卖',n+(n>1?' ventes':' vente'));$('.empty').hidden=n!==0;
  const pager=$('.pager');pager.replaceChildren();
  if(pages>1)for(let j=1;j<=pages;j++){
    const b=node('button',j);if(j===page)b.setAttribute('aria-current','page');
-   b.setAttribute('aria-label',t('Page '+j,'第 '+j+' 页'));
+   b.setAttribute('aria-label',t('Page '+j,'第 '+j+' 页','Page '+j));
    b.onclick=()=>{page=j;update();($('.tabs')||$('.filters')).scrollIntoView();$('.cards article:not([hidden]) a')?.focus({preventScroll:true})};
    pager.append(b)
  }
@@ -128,8 +154,15 @@ function update(){
  }
 }
 if($('#query')){
+ $('#query').value=params.get('q')||'';
+ for(const sel of $$('.filters select')){
+   const opt=$$('option',sel).find(item=>item.dataset.value===params.get(sel.id));
+   if(opt)opt.selected=true;
+ }
+ if(params.get('saved')==='1')$('.savedonly')?.setAttribute('aria-pressed','true');
+ page=Math.max(1,parseInt(params.get('p'),10)||1);
  const compact=matchMedia('(max-width:540px)');
- function fieldHint(){$('#query').placeholder=compact.matches?t('Search','搜索'):t('Search auctions','搜索拍卖')}
+ function fieldHint(){$('#query').placeholder=compact.matches?t('Search','搜索','Chercher'):t('Search auctions','搜索拍卖','Rechercher')}
  fieldHint();compact.addEventListener('change',fieldHint);
  const fields=$$('.filters input,.filters select');
  for(const item of fields)item.oninput=()=>{page=1;update()};

@@ -13,8 +13,7 @@
   const seek = $('.lesson-seek');
   const counter = $('.lesson-count');
   const buttons = Array.from(lesson.querySelectorAll('[data-time]'));
-  const language = document.querySelector('header .language');
-  const alternate = language.getAttribute('href');
+  const french = document.documentElement.lang.startsWith('fr');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let selected;
   function track() {
@@ -31,7 +30,7 @@
     counter.textContent = pos + ' / 1:20';
     seek.value = t;
     seek.setAttribute('aria-valuetext',counter.textContent);
-    language.setAttribute('href', t >= 1 && !video.ended ? alternate + '#t=' + Math.floor(t) : alternate);
+
   }
   function reveal() {
     start.hidden = true;
@@ -56,7 +55,11 @@
     audio.setAttribute('aria-label',video.muted ? audio.dataset.listen : audio.dataset.mute);
   }
   function toggle(){if(video.paused) video.play().catch(state); else video.pause();}
-  function native(){video.controls = !!(document.fullscreenElement || video.webkitDisplayingFullscreen);}
+  function native(){
+    video.controls = document.fullscreenElement===video || !!video.webkitDisplayingFullscreen;
+    full.setAttribute('aria-label',document.fullscreenElement===screen?'Quitter le plein écran':full.dataset.title);
+  }
+  full.dataset.title = full.getAttribute('aria-label');
   function fail() {
     start.hidden = controls.hidden = captions.hidden = true;
     screen.classList.remove('ready');
@@ -73,7 +76,28 @@
   audio.addEventListener('click',() => {video.muted = !video.muted;});
   seek.addEventListener('input',() => {video.currentTime = +seek.value;track();});
   if (!video.requestFullscreen && !video.webkitEnterFullscreen) full.hidden = true;
+  if (french && !document.fullscreenEnabled) {
+    full.hidden = false;
+    const leave = () => {
+      screen.classList.remove('expanded');
+      document.documentElement.classList.remove('lesson-open');
+      full.setAttribute('aria-label',full.dataset.title);
+    };
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')leave();});
+    full.addEventListener('click',()=>{
+      if(screen.classList.contains('expanded')) return leave();
+      document.documentElement.classList.add('lesson-open');
+      screen.classList.add('expanded');
+      full.setAttribute('aria-label','Quitter le plein écran');
+    });
+  }
   full.addEventListener('click',async () => {
+    if (french) {
+      if (!document.fullscreenEnabled) return;
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await screen.requestFullscreen();
+      return;
+    }
     video.controls = true;
     try {
       if(video.requestFullscreen && document.fullscreenEnabled) await video.requestFullscreen();
