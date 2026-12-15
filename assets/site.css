@@ -502,3 +502,42 @@ html:lang(fr) .for-christmas .bill-lead{font-size:3.5cqw;letter-spacing:.145em}
 .sale .saleline{flex-wrap:wrap;margin-top:6px}
 .sale .saleline .saleplace{font-size:13px}
 .bill-a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+
+/* Brand lockups share the same cap height, baseline and artboard height. */
+.top .logo img{height:auto}
+footer{padding-top:0;border-top:0}
+#our-brands{background:#fff;border-bottom:1px solid var(--line)}
+#brands-title{display:flex;align-items:center;justify-content:center;gap:20px;letter-spacing:.15em;text-transform:uppercase;font-size:14px;font-weight:780;color:var(--blue);line-height:1.4}
+#brands-title:before,#brands-title:after{content:"";flex:1;height:1px;background:var(--line)}
+.family-strip{display:grid;grid-template-columns:1fr 1fr 1.25fr;padding:32px 0 38px;max-width:1150px;margin-inline:auto}
+.family-link{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;gap:7px;font-size:15px;font-weight:600;line-height:1.4;color:var(--muted);border-radius:5px}
+.family-link+.family-link:before{content:"";position:absolute;left:0;top:12%;bottom:12%;width:1px;background:var(--line)}
+.family-link img{width:auto;height:min(8.4vw,106px);max-width:none;transition:transform .2s}
+.family-link span{display:flex;align-items:center;justify-content:center;gap:.38em;text-align:center}
+.family-link .ic{width:1em;height:1em}
+.family-link:hover,.family-link:focus-visible{color:var(--royal)}
+@media (prefers-reduced-motion:no-preference){.family-link:hover img,.family-link:focus-visible img{transform:translateY(-3px)}}
+.footgrid{grid-template-columns:repeat(4,1fr);padding-top:40px}
+.footgrid>div:first-child{grid-column:auto;display:block;margin:0}
+@media(max-width:970px){
+ .family-link{font-size:13px}
+ .family-strip{padding:24px 0 30px}
+ .footgrid{padding-top:30px}
+}
+@media(max-width:760px){
+ .footgrid{grid-template-columns:1fr 1fr}
+ .family-link{font-size:12px}
+}
+@media(max-width:670px){
+ #brands-title{font-size:13px;gap:14px}
+ .family-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px;padding:22px 0 25px}
+ .family-link{font-size:clamp(11px,3.1vw,14px);gap:3px}
+ .family-link img{height:min(17.3vw,83px)}
+ .family-link:last-child{grid-column:1/-1}
+ .family-link:last-child:before{display:none}
+ .footgrid{padding-block:26px 30px}
+}
+@media(max-width:360px){
+ html:lang(fr) .legal{flex-direction:column;align-items:flex-start;gap:6px}
+}
