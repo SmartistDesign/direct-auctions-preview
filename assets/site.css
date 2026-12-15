@@ -397,3 +397,108 @@ html:lang(fr) .filters .q{min-width:0}
 }
 
 @media(max-width:375px){html:lang(fr) .filters .q{gap:6px;padding-left:9px;padding-right:6px}html:lang(fr) .filters input:placeholder-shown::-webkit-search-cancel-button{display:none}}
+
+@font-face{font-family:Anton;src:url("bills/anton.woff2") format("woff2");font-weight:400;font-display:swap}
+.sale .art.sale-poster{position:relative;isolation:isolate;container-type:inline-size;display:block;aspect-ratio:3/4;width:100%;overflow:hidden;background:#fff;border-radius:12px;color:white}
+.sale-poster:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px #07183725;pointer-events:none;border-radius:inherit}
+.sale-poster .bill-picture{position:relative;width:100%;height:70.1%;isolation:isolate;overflow:hidden;background:#08182d}
+.sale .sale-poster img{transition:none;object-position:center;display:block}
+.sale .sale-poster .bill-photo{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-position:center top;object-fit:cover}
+.sale .cardlink:hover .sale-poster img{transform:none}
+.bill-title{position:absolute;top:5.9cqw;left:0;width:100%;text-align:center;display:flex;align-items:center;flex-flow:column nowrap;line-height:1;color:#fff;white-space:nowrap}
+.bill-title strong{display:block;font-weight:600;font-size:12cqw;letter-spacing:-.04em;line-height:1}
+.bill-lead,.bill-tail{font-weight:750;letter-spacing:.16em;line-height:1.06;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:3.6cqw}
+.bill-lead:before,.bill-lead:after{content:'';display:block;width:10cqw;height:1px;background:currentColor}
+.for-christmas .bill-title{top:5.5cqw;color:#ffe6a8;text-shadow:0 .6cqw 1cqw #1f07056b}
+.for-christmas .bill-title strong{color:#fff5d8;font:italic 500 15.4cqw/1 Newsreader,Georgia,serif;letter-spacing:-.055em;margin:2.3cqw 2.5cqw 0 0}
+.for-christmas .bill-tail{font-size:4.35cqw;letter-spacing:.28em;margin-left:.3em}
+.for-christmas .bill-lead{font-size:3.85cqw;letter-spacing:.245em}
+.for-christmas .bill-lead:before,.for-christmas .bill-lead:after{height:.35cqw;width:11cqw;background:linear-gradient(90deg,transparent,currentColor)}
+.for-christmas .bill-lead:after{transform:rotate(180deg)}
+.for-january .bill-title{top:5.6cqw}
+.for-january .bill-title strong{font:400 19cqw/1.05 Anton,Impact,sans-serif;text-transform:uppercase;color:#fff1d6;letter-spacing:.005em}
+.for-january .bill-tail{font-size:4.1cqw;color:#ffd394;letter-spacing:.17em;margin-top:2.1cqw;text-indent:.13em}
+.for-january .bill-tail:before,.for-january .bill-tail:after{content:'';display:block;width:6.8cqw;height:.9cqw;border-block:.27cqw solid currentColor}
+.for-spa .bill-title{top:8.5cqw}
+.for-spa .bill-title strong{font-size:12.15cqw;letter-spacing:-.073em;font-weight:690;line-height:1.08}
+.for-spa .bill-tail{font-size:4.75cqw;color:#bcfaff;letter-spacing:.008em;text-transform:none;font-weight:570;margin-top:2cqw}
+.for-spa .bill-tail:before,.for-spa .bill-tail:after{content:'';width:5cqw;height:.26cqw;background:currentColor}
+.for-sports .bill-title{top:4.4cqw}
+.for-sports .bill-lead{font-weight:850;font-style:italic;color:#ffce56;font-size:3.7cqw;letter-spacing:.18em}
+.for-sports .bill-lead:before,.for-sports .bill-lead:after{height:.5cqw;width:7cqw}
+.for-sports .bill-title strong{font:400 16cqw/1.14 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;transform:skew(-9deg);text-shadow:0 .8cqw #15428d;margin:.5cqw 0 1.2cqw}
+.for-sports .bill-tail{font-size:4cqw;font-weight:820;font-style:italic;letter-spacing:.18em;color:#fff}
+.for-flooring .bill-title{top:10.8cqw;color:#162542}
+.for-flooring .bill-title strong{font:500 17cqw/1 Newsreader,Georgia,serif;letter-spacing:-.07em}
+.for-flooring .bill-tail{font-size:3.9cqw;font-weight:730;letter-spacing:.1em}
+.for-cinema .bill-title{top:4.9cqw;color:#ffe1a0}
+.for-cinema .bill-lead{font-size:3.5cqw;font-weight:730;letter-spacing:.25em}
+.for-cinema .bill-lead:before,.for-cinema .bill-lead:after{height:.36cqw}
+.for-cinema .bill-title strong{font:400 13.8cqw/1.16 Anton,Impact,sans-serif;text-transform:uppercase;color:#fff3d5;letter-spacing:.015em;margin:.6cqw 0 1.1cqw}
+.for-cinema .bill-tail{font-size:3.45cqw;font-weight:740;letter-spacing:.14em}
+.sale-poster .bill-date{position:absolute;top:70%;height:10.5%;background:#102e68;border-top:.67cqw solid #ffcb55;padding:0 5cqw;display:flex;align-items:center;justify-content:space-between;width:100%;white-space:nowrap;font-size:5.7cqw;font-weight:780;line-height:1;letter-spacing:-.03em;color:white}
+.bill-date time{color:#ffe190;font-weight:780}
+.bill-start{display:flex;align-items:baseline;font-weight:710;font-size:4.8cqw;gap:1.55cqw}
+.bill-start small{font-weight:540;color:#d0dff9;font-size:3.25cqw;letter-spacing:0}
+.bill-credit{position:absolute;bottom:0;left:0;right:0;height:19.5%;display:flex;align-items:center;justify-content:space-between;padding:0 1.3cqw 0 5.2cqw;background:white}
+.sale .sale-poster .bill-people{display:block;width:48cqw;object-fit:contain;height:auto;position:absolute;right:1.3cqw;bottom:-1.6cqw}
+.bill-imprint{display:flex;flex-direction:column;align-items:center;width:35cqw;gap:2.3cqw;padding-top:.8cqw}
+.sale .sale-poster .bill-brand{width:33cqw;height:auto;object-fit:contain}
+.bill-imprint span{display:flex;align-items:center;gap:1.5cqw;font-size:3.15cqw;line-height:1;color:var(--blue);font-weight:820;text-transform:uppercase;letter-spacing:.15em}
+.bill-imprint span:before{content:'';background:#db2f30;width:1.65cqw;height:1.65cqw;border-radius:100%}
+.sale .cardtext{padding-top:16px}
+.sale .save{top:10px;right:10px}
+.sale .art.sale-poster{box-shadow:0 3px 8px #0a1d3510;transition:box-shadow .2s}
+.sale .cardlink:hover .art.sale-poster{box-shadow:0 4px 18px #0c22441a}
+@media(max-width:1200px){.sale .save{height:31px;width:31px;top:8px;right:8px}.sale .save .ic{width:16px}}
+@media(max-width:760px){.sale .save{height:34px;width:34px;top:9px;right:9px}.sale .cardtext{padding-top:13px}}
+
+
+html:lang(fr) .for-christmas .bill-tail{font-size:3.5cqw;letter-spacing:.16em}
+html:lang(fr) .for-christmas .bill-title strong{font-size:15.7cqw}
+html:lang(fr) .for-spa .bill-tail{font-size:4.2cqw}
+html:lang(fr) .for-spa .bill-title strong{font-size:11.6cqw}
+html:lang(fr) .for-flooring .bill-title strong{font-size:13.2cqw;margin-bottom:1.6cqw}
+html:lang(fr) .for-flooring .bill-tail{font-size:3.35cqw;letter-spacing:.05em}
+html:lang(fr) .for-cinema .bill-title strong{font-size:12.25cqw}
+html:lang(fr) .for-cinema .bill-tail{font-size:3.15cqw;letter-spacing:.04em}
+html:lang(fr) .bill-date{font-size:5.25cqw}
+html:lang(zh) .bill-title strong{font:800 12cqw/1.12 DM,'Microsoft YaHei UI','PingFang SC',sans-serif;letter-spacing:.035em;margin:2.1cqw 0}
+html:lang(zh) .for-christmas strong,html:lang(zh) .for-flooring strong{font-family:STSong,SimSun,'Microsoft YaHei UI',serif;font-size:12cqw}
+html:lang(zh) .bill-title .bill-tail{font-size:4.4cqw;letter-spacing:.22em}
+html:lang(zh) .for-spa strong{font-size:10cqw}
+html:lang(zh) .for-january strong{font-size:13.8cqw}
+html:lang(zh) .for-sports strong{font-size:10.6cqw}
+html:lang(zh) .bill-date{font-size:5.3cqw;letter-spacing:0}
+html:lang(zh) .bill-imprint span{font-size:3.5cqw}
+
+
+.sale-poster .bill-picture{height:69.6%}
+.sale-poster .bill-date{top:69.5%;height:13%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;column-gap:1cqw;row-gap:1.35cqw;padding:0 4.9cqw;font-size:5.45cqw;letter-spacing:-.035em;background:linear-gradient(109deg,#0a2352,#173b7d)}
+.bill-date .bill-town,.bill-date small{display:flex;align-items:center;color:#e3eeff;line-height:1.1;font-size:3.55cqw;font-weight:540;letter-spacing:.005em;gap:1cqw}
+.bill-date .bill-town .ic{height:3.55cqw;width:3.55cqw;color:#c8dbf8}
+.bill-date .bill-start,.bill-date small{justify-self:end}
+.bill-start{font-size:5cqw;font-weight:700}
+.bill-credit{height:17.5%;padding:0 2.9cqw 0 6.2cqw}
+.sale .sale-poster .bill-people{width:43.6cqw;right:4cqw;bottom:-1.6cqw}
+.bill-imprint{gap:1.6cqw}
+.sale .sale-poster .bill-brand{width:31cqw}
+.bill-imprint span{font-size:2.95cqw}
+html:lang(zh) .bill-date{font-size:5.05cqw;letter-spacing:-.015em}
+html:lang(zh) .bill-start{font-size:5.4cqw}
+html:lang(zh) .bill-date .bill-town{font-size:3.65cqw}
+html:lang(fr) .bill-date{font-size:5.3cqw}
+html:lang(fr) .for-christmas .bill-lead:before,html:lang(fr) .for-christmas .bill-lead:after{width:6cqw}
+html:lang(fr) .for-christmas .bill-lead{font-size:3.5cqw;letter-spacing:.145em}
+.for-sports .bill-title{top:3.3cqw}
+.for-sports .bill-title strong{font-size:15.45cqw;margin-bottom:.95cqw}
+.for-cinema .bill-title{top:4.1cqw}
+.for-flooring .bill-title strong{letter-spacing:-.045em;margin-bottom:1.7cqw}
+.for-january .bill-title{top:5.25cqw}
+.for-january .bill-tail{margin-top:1.6cqw}
+.for-spa .bill-title{top:10.2cqw}
+.sale .saletime{align-items:flex-start;line-height:1.45}
+.sale .saletime .ic{margin-top:2px;flex:none}
+.sale .saleline{flex-wrap:wrap;margin-top:6px}
+.sale .saleline .saleplace{font-size:13px}
+.bill-a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
