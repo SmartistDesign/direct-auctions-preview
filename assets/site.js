@@ -170,3 +170,76 @@ if($('#query')){
  for(const b of $$('[data-reset]'))b.onclick=()=>{for(const item of fields)item.value='';savedBtn?.setAttribute('aria-pressed','false');page=1;update()};
  update()
 }
+
+
+// One accessible list plus a visual copy keeps the distance exact across resizes.
+function startSponsorLoop(section){
+ const port=$('.sponsor-window',section), track=$('.sponsor-track',port);
+ const list=$('ul',track), button=$('.sponsor-toggle',section);
+ if(!track.animate || !list.children.length)return;
+ const repeat=list.cloneNode(true);
+ repeat.setAttribute('aria-hidden','true');
+ for(const image of $$('img',repeat)) image.alt='';
+ track.append(repeat);
+ port.classList.add('is-looping');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const duration=list.children.length*3750;
+ const loop=track.animate(
+   [{transform:'translate3d(0,0,0)'},{transform:'translate3d(-50%,0,0)'}],
+   {duration,iterations:Infinity,easing:'linear'}
+ );
+ let paused=motion.matches, visible=!('IntersectionObserver' in window), hovering=false, drag=null;
+ function update(){
+   if(paused || hovering || drag || !visible || document.hidden) loop.pause();
+   else loop.play();
+   const action=paused?button.dataset.play:button.dataset.pause;
+   button.setAttribute('aria-label',action);
+   button.title=action;
+   button.classList.toggle('stopped',paused);
+ }
+ function toggle(){
+   paused=!paused;
+   update();
+ }
+ button.addEventListener('click',toggle);
+ button.hidden=false;
+ // Scrolling the page under a resting mouse should not interrupt playback.
+ port.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovering=false;update()}});
+ // Scrub the same timeline. Going backwards over the beginning wraps to the last logo.
+ function seek(ms){
+   loop.currentTime=((ms%duration)+duration)%duration;
+ }
+ port.addEventListener('pointerdown',e=>{
+   if(e.button!==0 || !e.isPrimary || drag) return;
+   drag={id:e.pointerId,x:e.clientX,time:loop.currentTime||0,span:list.getBoundingClientRect().width};
+   port.setPointerCapture(e.pointerId);
+   update();
+ });
+ port.addEventListener('pointermove',e=>{
+   if(!hovering && e.pointerType==='mouse' && (e.movementX || e.movementY)){hovering=true;update()}
+   if(drag && drag.id===e.pointerId) seek(drag.time+(drag.x-e.clientX)*duration/drag.span);
+ });
+ function release(e){
+   if(drag && e.pointerId===drag.id){drag=null;update()}
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture']) port.addEventListener(event,release);
+ port.addEventListener('keydown',e=>{
+   if(e.key===' ' || e.key==='Enter'){e.preventDefault();toggle();return}
+   if(e.key!=='ArrowRight' && e.key!=='ArrowLeft')return;
+   e.preventDefault();
+   paused=true;
+   update();
+   seek((loop.currentTime||0)+(e.key==='ArrowRight'?1:-1)*duration/list.children.length);
+ });
+ motion.addEventListener('change',e=>{paused=e.matches;update()});
+ document.addEventListener('visibilitychange',update);
+ if('IntersectionObserver' in window){
+   const observer=new IntersectionObserver(entries=>{
+     visible=entries[entries.length-1].isIntersecting;
+     update();
+   },{rootMargin:'240px 0px'});
+   observer.observe(port);
+ }
+ update();
+}
+if($('#sponsors'))startSponsorLoop($('#sponsors'));
