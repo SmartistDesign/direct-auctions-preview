@@ -13,7 +13,24 @@
   const seek = $('.lesson-seek');
   const counter = $('.lesson-count');
   const buttons = Array.from(lesson.querySelectorAll('[data-time]'));
-  const french = document.documentElement.lang.startsWith('fr');
+  let pendingSeek = null;
+  let pausedChapter = null;
+  const settle = .48, entry = .115;
+  // The wipe covers the exact chapter boundary. Hold a readable frame for
+  // paused links. Start before the first spoken word when playback resumes.
+  function position(t) {
+    pausedChapter = video.paused && buttons.some(b => +b.dataset.time === t) ? t : null;
+    if(pausedChapter !== null) video.dataset.chapterEntry = String(t);
+    else delete video.dataset.chapterEntry;
+    jump(t+(pausedChapter===null ? 0 : settle));
+  }
+  function resumeEntry() {
+    if(pausedChapter===null) return;
+    const cue=pausedChapter;
+    pausedChapter=null;
+    delete video.dataset.chapterEntry;
+    if(Math.abs(video.currentTime-cue-settle)<.125 || pendingSeek===cue+settle) jump(cue+entry);
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let selected;
   function track() {
@@ -24,7 +41,7 @@
       current?.setAttribute('aria-current', 'true');
       selected = current;
     }
-    const line = lines.filter(([s]) => s <= t).pop()?.[1] || '';
+    const line = lines.find(([s,words,end]) => s <= t && t < end)?.[1] || '';
     if (captions.textContent !== line) captions.textContent = line;
     const pos = Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
     counter.textContent = pos + ' / 1:20';
@@ -38,9 +55,17 @@
     controls.hidden = false;
     captions.hidden = false;
   }
+  function jump(t) {
+    pendingSeek = Math.min(80, Math.max(t, 0));
+    if(video.readyState < 1){ video.preload = 'auto'; return; }
+    video.currentTime = pendingSeek;
+    pendingSeek = null;
+    track();
+  }
+  video.addEventListener('loadedmetadata',()=>{if(pendingSeek!=null)jump(pendingSeek);});
   function begin(t) {
     reveal();
-    if (t != null) video.currentTime = t;
+    if (t != null) {pausedChapter=null;delete video.dataset.chapterEntry;jump(t);}
     video.play().catch(state);
     track();
     const bounds = screen.getBoundingClientRect();
@@ -54,54 +79,32 @@
     audio.classList.toggle('active',video.muted);
     audio.setAttribute('aria-label',video.muted ? audio.dataset.listen : audio.dataset.mute);
   }
-  function toggle(){if(video.paused) video.play().catch(state); else video.pause();}
+  function toggle(){if(video.paused){resumeEntry();video.play().catch(state)}else video.pause()}
   function native(){
     video.controls = document.fullscreenElement===video || !!video.webkitDisplayingFullscreen;
-    full.setAttribute('aria-label',document.fullscreenElement===screen?'Quitter le plein écran':full.dataset.title);
   }
-  full.dataset.title = full.getAttribute('aria-label');
   function fail() {
     start.hidden = controls.hidden = captions.hidden = true;
     screen.classList.remove('ready');
     video.controls = true;
   }
   video.addEventListener('error',fail);
-  video.addEventListener('play',reveal);
+  video.addEventListener('play',()=>{resumeEntry();reveal()});
   ['play','pause','ended','volumechange'].forEach(name => video.addEventListener(name,state));
   ['timeupdate','loadedmetadata','seeked','ended'].forEach(name => video.addEventListener(name,track));
   start.addEventListener('click',() => {begin();run.focus({preventScroll:true});});
-  for (const btn of buttons) btn.addEventListener('click',() => begin(+btn.dataset.time));
+  for (const btn of buttons) btn.addEventListener('click',() => begin(+btn.dataset.time + entry));
   run.addEventListener('click',toggle);
   video.addEventListener('click',() => {if (!video.controls) toggle();});
   audio.addEventListener('click',() => {video.muted = !video.muted;});
-  seek.addEventListener('input',() => {video.currentTime = +seek.value;track();});
+  seek.addEventListener('input',() => {position(+seek.value);});
   if (!video.requestFullscreen && !video.webkitEnterFullscreen) full.hidden = true;
-  if (french && !document.fullscreenEnabled) {
-    full.hidden = false;
-    const leave = () => {
-      screen.classList.remove('expanded');
-      document.documentElement.classList.remove('lesson-open');
-      full.setAttribute('aria-label',full.dataset.title);
-    };
-    document.addEventListener('keydown',event=>{if(event.key==='Escape')leave();});
-    full.addEventListener('click',()=>{
-      if(screen.classList.contains('expanded')) return leave();
-      document.documentElement.classList.add('lesson-open');
-      screen.classList.add('expanded');
-      full.setAttribute('aria-label','Quitter le plein écran');
-    });
-  }
   full.addEventListener('click',async () => {
-    if (french) {
-      if (!document.fullscreenEnabled) return;
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await screen.requestFullscreen();
-      return;
-    }
     video.controls = true;
     try {
       if(video.requestFullscreen && document.fullscreenEnabled) await video.requestFullscreen();
-      else video.webkitEnterFullscreen();
+      else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else native();
     } catch {native();}
   });
   document.addEventListener('fullscreenchange',native);
@@ -111,7 +114,7 @@
     if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
       e.preventDefault();
       if(!start.hidden)begin(0);
-      video.currentTime=Math.max(0,Math.min(80,video.currentTime+(e.key==='ArrowRight'?5:-5)));
+      position(video.currentTime+(e.key==='ArrowRight'?5:-5));
     }
   });
   const at = Number(location.hash.split('#t=')[1]);
@@ -120,7 +123,7 @@
   if (at > 0 && at < 80) {
     reveal();
     video.preload='auto';
-    video.currentTime = at;
+    position(at);
     track();
   } else start.hidden = false;
 })();
