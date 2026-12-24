@@ -1123,47 +1123,44 @@ html:lang(zh) .for-january .bill-tail,html:lang(zh) .for-month-end .bill-tail{ma
 .billboard .art-note{position:absolute;z-index:1;right:max(18px,calc(50% - 780px));bottom:13px;padding:4px 9px;border-radius:4px;background:#05132ccf;color:#f2f5fa;letter-spacing:.015em;font-size:12px;font-weight:500;pointer-events:none}
 @media(max-width:760px){.billboard .art-note{right:9px;bottom:8px;font-size:10px}}
 
-/* Richmond estate. Retain the complete folding screen, guzheng and ship. */
-.eventart.richmond-estate{aspect-ratio:1.5}
-.eventart.richmond-estate img{width:100%;height:100%;object-fit:contain}
+/* Use the same localised, 3:4 artwork on the sale card and in the catalogue. */
+.event[data-detail="richmond-estate"]>:first-child{max-width:500px;width:100%;justify-self:center}
+.eventart.richmond-estate{aspect-ratio:3/4}
+.eventart.richmond-estate .richmond-full{display:block;width:100%;height:100%;cursor:zoom-in}
+.eventart.richmond-estate .richmond-full:focus-visible{outline-offset:-5px}
+.eventart.richmond-estate img,.sale .sale-poster.for-richmond .richmond-ready{display:block;width:100%;height:100%;object-fit:contain}
 .event .flyer-link{display:inline-block;margin-inline-start:1.1em}
-.sale .sale-poster.for-richmond .richmond-ready{width:100%;height:100%;object-fit:contain}
-.sale .sale-poster.for-richmond .bill-photo{width:100%;height:auto;inset:auto 0 -.75cqw;object-fit:contain}
-.for-richmond .bill-title{top:2.2cqw}
-.for-richmond .bill-title strong{font:500 9.9cqw/1 Newsreader,Georgia,serif;letter-spacing:-.035em;color:#ffefc9}
-.for-richmond .bill-tail{font-size:3.28cqw;letter-spacing:0;font-weight:680;color:#ffe5ad;text-transform:none}
-html:lang(zh) .for-richmond .bill-title strong{font:750 7.5cqw/1.05 "Microsoft YaHei",sans-serif;letter-spacing:.04em;margin-bottom:.9cqw}
-html:lang(zh) .for-richmond .bill-tail{font-size:3.6cqw}
-.for-richmond .bill-date{grid-template-columns:1fr 1fr}
-.for-richmond .bill-date small{color:#ffe19b;font-weight:650;font-size:3.02cqw;white-space:nowrap}
-html:lang(zh) .for-richmond .bill-date small{font-size:3.35cqw}
+.sale.richmond-estate{container-type:inline-size}
+.sale.richmond-estate .save{width:min(9cqw,36px);height:min(9cqw,36px);top:2.4cqw;right:2.2cqw}
+.sale.richmond-estate .save .ic{width:min(5cqw,18px);height:min(5cqw,18px)}
+/* Use the supplied house photograph behind the copy, keeping all six lots visible. */
+.billboard.richmond-estate:before{content:"";position:absolute;inset:0 46% 0 0;z-index:-2;background:linear-gradient(90deg,#061537ee 0%,#061537a8 65%,#061537 100%),linear-gradient(0deg,#061537 1%,transparent 44%,#06153742 100%),url("campaign/richmond-house.webp") 55% 53%/cover no-repeat}
+.billboard.richmond-estate .when{flex-wrap:wrap;row-gap:5px}
+.billboard.richmond-estate .when span{white-space:nowrap}
+html:lang(zh) .billboard.richmond-estate em{font-style:normal}
 @media(min-width:761px){
  .billboard.richmond-estate .wide-shot{width:min(55vw,940px);height:auto;max-height:100%;object-fit:contain;object-position:right center;top:50%;translate:0 -50%;right:max(0px,calc(50% - 868px));mask-image:linear-gradient(90deg,transparent 0%,#000 18%)}
- .billboard.richmond-estate:before{background:none}
- .billboard.richmond-estate .where{max-width:48%;text-wrap:balance}
+ .billboard.richmond-estate :is(.where,.when){max-width:48%;text-wrap:balance}
+ .billboard.richmond-estate .billcopy h1{font-size:min(4.69vw,77px);max-width:54%}
+ html:is(:lang(fr),:lang(es)) .billboard.richmond-estate .billcopy h1{font-size:min(4.05vw,66px)}
 }
 @media(min-width:761px) and (max-width:1180px){
- .billboard.richmond-estate .wide-shot{width:55vw;mask-image:linear-gradient(90deg,transparent,#000 18%),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+ .billboard.richmond-estate .wide-shot{mask-image:linear-gradient(90deg,transparent,#000 17%),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
  .billboard.richmond-estate .where{flex-wrap:wrap;font-size:14px}
- .billboard.richmond-estate .billcopy h1{font-size:4.85vw}
+ .billboard.richmond-estate .buttons{max-width:51%;gap:13px 18px}
 }
 @media(min-width:1730px){
  .billboard.richmond-estate .wide-shot{mask-image:linear-gradient(90deg,transparent,#000 16%,#000 97%,transparent)}
 }
 @media(max-width:760px){
+ .billboard.richmond-estate:before{display:block;inset:0 0 auto;height:310px;z-index:-1;background:linear-gradient(90deg,#061537ed,#06153799),linear-gradient(0deg,#071a3c,transparent 55%),url("campaign/richmond-house.webp") 57% 52%/cover no-repeat}
  .billboard.richmond-estate .wide-shot{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;mask-image:linear-gradient(180deg,transparent,#000 5%,#000 98%,#000c)}
  .billboard.richmond-estate .where{flex-wrap:wrap;row-gap:3px;max-width:100%}
- .billboard.richmond-estate .billcopy h1{max-width:100%}
+ .billboard.richmond-estate .billcopy h1{max-width:100%;font-size:min(9.6vw,54px)}
+ html:is(:lang(fr),:lang(es)) .billboard.richmond-estate .billcopy h1{font-size:min(8.35vw,49px)}
  .event .flyer-link{display:block;margin:6px 0 0}
 }
-
-html:lang(zh) .for-richmond .bill-title{top:1.7cqw}
-html:lang(zh) .for-richmond .bill-title strong{font-size:7cqw;margin-bottom:1.3cqw}
-html:lang(zh) .for-richmond .bill-tail{font-size:3.35cqw;letter-spacing:0}
-.sale.richmond-estate{container-type:inline-size}
-.sale.richmond-estate .save{width:min(9cqw,36px);height:min(9cqw,36px);top:2.4cqw;right:2.2cqw}
-.sale.richmond-estate .save .ic{width:min(5cqw,18px);height:min(5cqw,18px)}
-@media(max-width:445px),(min-width:761px) and (max-width:1030px){.billboard.richmond-estate .where i{display:none}.billboard.richmond-estate .where{justify-content:flex-start}}
+@media(max-width:380px),(min-width:761px) and (max-width:835px){.billboard.richmond-estate .when i{display:none}}
 
 .news>.intro{display:flex;gap:18px 5%;align-items:center;justify-content:space-between;margin:12px 0 28px}
 .news>.intro h1{flex:0 0 auto}
