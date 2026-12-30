@@ -69,7 +69,7 @@
     video.play().catch(state);
     track();
     const bounds = screen.getBoundingClientRect();
-    if (bounds.top < document.querySelector('header').offsetHeight || bounds.bottom > window.innerHeight) {
+    if (bounds.top < document.querySelector('header').getBoundingClientRect().bottom || bounds.bottom > window.innerHeight) {
       screen.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
     }
   }
@@ -93,7 +93,13 @@
   ['play','pause','ended','volumechange'].forEach(name => video.addEventListener(name,state));
   ['timeupdate','loadedmetadata','seeked','ended'].forEach(name => video.addEventListener(name,track));
   start.addEventListener('click',() => {begin();run.focus({preventScroll:true});});
-  for (const btn of buttons) btn.addEventListener('click',() => begin(+btn.dataset.time + entry));
+  for (const btn of buttons) btn.addEventListener('click',() => {
+    const box = screen.getBoundingClientRect();
+    if (box.top < document.querySelector('header').getBoundingClientRect().bottom || box.bottom > innerHeight) {
+      ui.followChapter?.(btn);
+    }
+    begin(+btn.dataset.time + entry);
+  });
   run.addEventListener('click',toggle);
   video.addEventListener('click',() => {if (!video.controls) toggle();});
   audio.addEventListener('click',() => {video.muted = !video.muted;});
@@ -117,6 +123,7 @@
       position(video.currentTime+(e.key==='ArrowRight'?5:-5));
     }
   });
+  ui.restoreVideo=t=>{if(t>0&&t<80&&!video.error){reveal();video.preload='auto';position(t);track()}};
   const at = Number(location.hash.split('#t=')[1]);
   if(video.error) return fail();
   video.controls = false;
